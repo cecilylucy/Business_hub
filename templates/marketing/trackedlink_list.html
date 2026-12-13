@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Tracked links{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">Tracked links</h1>
+  <a class="btn btn-brand" href="{% url 'marketing:link_create' %}"><i class="bi bi-plus-lg"></i> New link</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by label or code"></div>
+  <div class="col-8 col-md-4">
+    <select name="channel" class="form-select">
+      <option value="">All channels</option>
+      {% for key, label in channels %}<option value="{{ key }}" {% if channel == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-4 col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Filter</button></div>
+</form>
+<div class="card app-card"><div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Label</th><th>Channel</th><th>Points to</th><th class="text-center">Clicks</th><th>Short link</th><th></th></tr></thead>
+    <tbody>
+      {% for l in page_obj %}
+      <tr>
+        <td><a class="fw-semibold text-decoration-none" href="{% url 'marketing:link_detail' l.pk %}">{{ l.label }}</a></td>
+        <td>{{ l.get_channel_display }}</td>
+        <td class="text-muted">{{ l.product.name|default:"Storefront" }}</td>
+        <td class="text-center">{{ l.clicks }}</td>
+        <td><button class="btn btn-sm btn-outline-secondary" data-copy="{{ l.full_url }}"><i class="bi bi-clipboard"></i> Copy</button></td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'marketing:link_update' l.pk %}">Edit</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'marketing:link_delete' l.pk %}">Delete</a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No tracked links yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

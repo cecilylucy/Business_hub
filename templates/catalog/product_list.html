@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">Products</h1>
+  <a class="btn btn-brand" href="{% url 'catalog:product_create' %}"><i class="bi bi-plus-lg"></i> New product</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-5"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search products"></div>
+  <div class="col-6 col-md-3">
+    <select name="category" class="form-select">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <select name="state" class="form-select">
+      <option value="">Any state</option>
+      <option value="active" {% if state == 'active' %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if state == 'inactive' %}selected{% endif %}>Inactive</option>
+      <option value="out" {% if state == 'out' %}selected{% endif %}>Out of stock</option>
+    </select>
+  </div>
+  <div class="col-12 col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Filter</button></div>
+</form>
+<div class="card app-card"><div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead><tr><th></th><th>Name</th><th>Category</th><th class="text-end">Price</th><th class="text-center">Stock</th><th class="text-center">Views</th><th></th></tr></thead>
+    <tbody>
+      {% for p in page_obj %}
+      <tr>
+        <td>{% if p.image %}<img class="table-thumb" src="{{ p.image.url }}" alt="">{% else %}<div class="table-thumb bg-light d-grid" style="place-items:center;"><i class="bi bi-bag text-brand"></i></div>{% endif %}</td>
+        <td><a class="fw-semibold text-decoration-none" href="{% url 'catalog:product_detail' p.pk %}">{{ p.name }}</a>{% if not p.is_active %} <span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+        <td class="text-muted">{{ p.category.name|default:"—" }}</td>
+        <td class="text-end">KES {{ p.price|floatformat:"2g" }}</td>
+        <td class="text-center">{% if p.stock %}{{ p.stock }}{% else %}<span class="badge text-bg-danger">0</span>{% endif %}</td>
+        <td class="text-center">{{ p.views }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:product_update' p.pk %}">Edit</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'catalog:product_delete' p.pk %}">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No products found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

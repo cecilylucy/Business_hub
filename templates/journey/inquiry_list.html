@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Inquiries{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">Inquiries</h1>
+  <a class="btn btn-brand" href="{% url 'journey:inquiry_create' %}"><i class="bi bi-plus-lg"></i> Log inquiry</a>
+</div>
+<div class="chip-row mb-3">
+  <a class="chip {% if not status and not overdue %}active{% endif %}" href="?">All ({{ total }})</a>
+  {% for chip in chips %}<a class="chip {% if status == chip.key %}active{% endif %}" href="?status={{ chip.key }}">{{ chip.label }} ({{ chip.count }})</a>{% endfor %}
+  <a class="chip {% if overdue %}active{% endif %}" href="?overdue=1"><i class="bi bi-alarm"></i> Overdue</a>
+</div>
+<form method="get" class="d-flex gap-2 mb-3">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search name, phone, message or product">
+  <button class="btn btn-outline-secondary" type="submit">Search</button>
+</form>
+<div class="card app-card"><div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Customer</th><th>Product</th><th>Source</th><th>Status</th><th>Follow-up</th><th>Received</th></tr></thead>
+    <tbody>
+      {% for i in page_obj %}
+      <tr>
+        <td><a class="fw-semibold text-decoration-none" href="{% url 'journey:inquiry_detail' i.pk %}">{{ i.customer.name }}</a><div class="small text-muted">{{ i.customer.phone }}</div></td>
+        <td>{{ i.product.name|default:"—" }}</td>
+        <td>{{ i.get_source_channel_display }}</td>
+        <td><span class="badge text-bg-{{ i.badge }}">{{ i.get_status_display }}</span></td>
+        <td>{% if i.follow_up_date %}<span class="{% if i.is_overdue %}overdue{% endif %}">{{ i.follow_up_date|date:"d M" }}{% if i.is_overdue %} · overdue{% endif %}</span>{% else %}—{% endif %}</td>
+        <td class="small text-muted">{{ i.created_at|date:"d M H:i" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No inquiries found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "business/store/store_base.html" %}
+{% block title %}{{ product.name }} · {{ business.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'store:home' business.slug %}">{{ business.name }}</a></li>
+    {% if product.category %}<li class="breadcrumb-item"><a href="{% url 'store:home' business.slug %}?category={{ product.category.slug }}">{{ product.category.name }}</a></li>{% endif %}
+    <li class="breadcrumb-item active">{{ product.name }}</li>
+  </ol>
+</nav>
+<div class="row g-4">
+  <div class="col-md-6">
+    {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded-4 w-100">{% else %}<div class="product-placeholder rounded-4" style="font-size:4rem;"><i class="bi bi-bag"></i></div>{% endif %}
+  </div>
+  <div class="col-md-6">
+    <h1 class="h3">{{ product.name }}</h1>
+    <div class="h4 text-brand">KES {{ product.price|floatformat:"2g" }}</div>
+    {% if product.in_stock %}<span class="badge text-bg-success">In stock</span>{% else %}<span class="badge text-bg-secondary">Out of stock</span>{% endif %}
+    {% if product.description %}<p class="mt-3">{{ product.description|linebreaksbr }}</p>{% endif %}
+    <div class="card app-card mt-3" id="inquire"><div class="card-body">
+      <h2 class="h6">Inquire about this product</h2>
+      {% include "business/store/_inquiry_form.html" %}
+    </div></div>
+  </div>
+</div>
+{% if related %}
+<h2 class="h5 mt-5">You may also like</h2>
+<div class="row g-3">
+  {% for p in related %}
+  <div class="col-6 col-md-3">
+    <a class="text-decoration-none text-reset" href="{% url 'store:product' business.slug p.slug %}">
+      <div class="card app-card product-card h-100">
+        {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" class="product-thumb">{% else %}<div class="product-placeholder"><i class="bi bi-bag"></i></div>{% endif %}
+        <div class="card-body p-3"><div class="fw-semibold">{{ p.name }}</div><div class="text-brand fw-bold">KES {{ p.price|floatformat:"0g" }}</div></div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

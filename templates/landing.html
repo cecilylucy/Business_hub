@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Your business, organised{% endblock %}
+{% block content %}
+<section class="hero text-center mb-5">
+  <h1 class="display-5">One home for your brand, your promotions and your customers</h1>
+  <p class="lead mx-auto" style="max-width: 640px;">Stop losing leads in Instagram, TikTok, WhatsApp and Facebook DMs. Publish a storefront, run campaigns with tracked links, and follow every inquiry through to a paid order.</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+    {% if user.is_authenticated %}
+    <a class="btn btn-accent btn-lg" href="{% url 'analytics:dashboard' %}">Open dashboard</a>
+    {% else %}
+    <a class="btn btn-accent btn-lg" href="{% url 'accounts:register' %}">Create your free account</a>
+    <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:login' %}">Log in</a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="card app-card h-100"><div class="card-body">
+      <div class="feature-icon mb-3"><i class="bi bi-shop"></i></div>
+      <h2 class="h5">Central identity</h2>
+      <p class="text-muted mb-0">One business profile with logo, hours, location and policies, plus a mobile-friendly public storefront with a categorized catalog.</p>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card app-card h-100"><div class="card-body">
+      <div class="feature-icon mb-3"><i class="bi bi-megaphone"></i></div>
+      <h2 class="h5">Social marketing</h2>
+      <p class="text-muted mb-0">Generate captions and hashtags, schedule multi-product campaigns, and share tracked links per channel to see what really works.</p>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card app-card h-100"><div class="card-body">
+      <div class="feature-icon mb-3"><i class="bi bi-people"></i></div>
+      <h2 class="h5">Customer journey</h2>
+      <p class="text-muted mb-0">Capture inquiries, track follow-ups, convert to orders, collect M-Pesa payments and watch views, clicks and conversions on one dashboard.</p>
+    </div></div>
+  </div>
+</div>
+
+<section class="card app-card mb-4"><div class="card-body p-4">
+  <h2 class="h4 mb-3">How it works</h2>
+  <div class="row g-3 text-center">
+    <div class="col-6 col-md-3"><div class="h2 text-brand">1</div>Set up your profile and products</div>
+    <div class="col-6 col-md-3"><div class="h2 text-brand">2</div>Create ads and tracked links</div>
+    <div class="col-6 col-md-3"><div class="h2 text-brand">3</div>Customers inquire from your storefront</div>
+    <div class="col-6 col-md-3"><div class="h2 text-brand">4</div>Convert to orders and get paid</div>
+  </div>
+</div></section>
+{% endblock %}

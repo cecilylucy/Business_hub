@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{% if business %}Edit business profile{% else %}Create business profile{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <h1 class="h3 mb-3">{% if business %}Edit business profile{% else %}Create your business profile{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="card app-card mb-4"><div class="card-body p-4">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row">
+          {% for field in form %}
+          <div class="{% if field.field.widget.input_type == 'file' or field.name == 'name' or field.name == 'description' or field.name == 'tagline' or field.name == 'address' or field.name == 'is_published' %}col-12{% else %}col-md-6{% endif %}">
+            {% include "partials/form_field.html" %}
+          </div>
+          {% endfor %}
+        </div>
+      </div></div>
+
+      {% if formset %}
+      <div class="card app-card mb-4"><div class="card-body p-4">
+        <h2 class="h5 mb-3">Opening hours</h2>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+        {% for f in formset %}
+        <div class="row g-2 align-items-center mb-2">
+          {{ f.id }}
+          <div class="col-12 col-md-2 fw-semibold">{{ f.instance.get_weekday_display }}</div>
+          <div class="col-5 col-md-3">{{ f.opens }}</div>
+          <div class="col-5 col-md-3">{{ f.closes }}</div>
+          <div class="col-2 col-md-3"><div class="form-check">{{ f.is_closed }}<label class="form-check-label" for="{{ f.is_closed.id_for_label }}">Closed</label></div></div>
+          {% if f.non_field_errors %}<div class="col-12 text-danger small">{{ f.non_field_errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div></div>
+      {% endif %}
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-brand">Save</button>
+        <a class="btn btn-outline-secondary" href="{% if business %}{% url 'business:profile' %}{% else %}{% url 'landing' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <h1 class="h3 mb-3">{{ title }}</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="card app-card mb-4"><div class="card-body p-4">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "partials/form_field.html" %}{% endfor %}
+      </div></div>
+      <div class="card app-card mb-4"><div class="card-body p-4">
+        <h2 class="h5">Items</h2>
+        <p class="small text-muted">Leave a price blank to use the product's current price. Totals are calculated when you save.</p>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+        {% for f in formset %}
+        <div class="row g-2 mb-3 align-items-start">
+          {{ f.id }}
+          <div class="col-12 col-md-5">{{ f.product }}{% for e in f.product.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="col-4 col-md-2">{{ f.quantity }}{% for e in f.quantity.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="col-5 col-md-3">{{ f.unit_price }}{% for e in f.unit_price.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="col-3 col-md-2">
+            {% if f.instance.pk %}<div class="form-check pt-2">{{ f.DELETE }}<label class="form-check-label small" for="{{ f.DELETE.id_for_label }}">Remove</label></div>{% endif %}
+          </div>
+          {% if f.non_field_errors %}<div class="col-12 text-danger small">{{ f.non_field_errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div></div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-brand" type="submit">Save order</button>
+        <a class="btn btn-outline-secondary" href="{% if order.pk %}{% url 'orders:order_detail' order.pk %}{% else %}{% url 'orders:order_list' %}{% endif %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Inquiry #{{ inquiry.pk }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">Inquiry from {{ inquiry.customer.name }} <span class="badge text-bg-{{ inquiry.badge }}">{{ inquiry.get_status_display }}</span></h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'journey:inquiry_update' inquiry.pk %}">Edit</a>
+    <a class="btn btn-outline-danger" href="{% url 'journey:inquiry_delete' inquiry.pk %}">Delete</a>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card app-card mb-3"><div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Phone</dt>
+        <dd class="col-sm-8">{{ inquiry.customer.phone }} <a class="btn btn-sm btn-outline-success ms-1" href="https://wa.me/{{ inquiry.customer.phone }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a></dd>
+        <dt class="col-sm-4">Product</dt>
+        <dd class="col-sm-8">{% if inquiry.product %}<a href="{% url 'catalog:product_detail' inquiry.product.pk %}">{{ inquiry.product.name }}</a>{% else %}Not linked{% endif %}</dd>
+        <dt class="col-sm-4">Source</dt>
+        <dd class="col-sm-8">{{ inquiry.get_source_channel_display }}{% if inquiry.tracked_link %} via <a href="{% url 'marketing:link_detail' inquiry.tracked_link.pk %}">{{ inquiry.tracked_link.label }}</a>{% endif %}</dd>
+        <dt class="col-sm-4">Follow-up</dt>
+        <dd class="col-sm-8"><span class="{% if inquiry.is_overdue %}overdue{% endif %}">{{ inquiry.follow_up_date|date:"d M Y"|default:"Not set" }}{% if inquiry.is_overdue %} · overdue{% endif %}</span></dd>
+        <dt class="col-sm-4">Received</dt><dd class="col-sm-8">{{ inquiry.created_at|date:"d M Y H:i" }}</dd>
+        <dt class="col-sm-4">Message</dt><dd class="col-sm-8">{{ inquiry.message|linebreaksbr }}</dd>
+        {% if inquiry.notes %}<dt class="col-sm-4">Notes</dt><dd class="col-sm-8">{{ inquiry.notes|linebreaksbr }}</dd>{% endif %}
+      </dl>
+    </div></div>
+    <div class="card app-card"><div class="card-body">
+      <h2 class="h6">Follow-up notes</h2>
+      <form method="post" class="mb-3">
+        {% csrf_token %}
+        {{ note_form.note }}
+        {% for error in note_form.note.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        <button class="btn btn-sm btn-brand mt-2" type="submit">Add note</button>
+      </form>
+      {% for f in followups %}
+      <div class="border-top py-2"><div class="small text-muted">{{ f.created_at|date:"d M Y H:i" }}</div>{{ f.note|linebreaksbr }}</div>
+      {% empty %}<p class="text-muted small mb-0">No notes yet.</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card app-card mb-3"><div class="card-body">
+      <h2 class="h6">Update pipeline</h2>
+      <form method="post" action="{% url 'journey:inquiry_status' inquiry.pk %}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <select name="status" class="form-select">
+            {% for key, label in status_choices %}<option value="{{ key }}" {% if inquiry.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Next follow-up</label>
+          <input type="date" name="follow_up_date" class="form-control" value="{{ inquiry.follow_up_date|date:'Y-m-d' }}">
+        </div>
+        <button class="btn btn-outline-secondary w-100" type="submit">Save</button>
+      </form>
+    </div></div>
+    <div class="card app-card"><div class="card-body">
+      <h2 class="h6">Order</h2>
+      {% if order %}
+      <p class="mb-2">Order <a href="{% url 'orders:order_detail' order.pk %}">{{ order.order_number }}</a> · <span class="badge text-bg-{{ order.badge }}">{{ order.get_status_display }}</span></p>
+      {% else %}
+      <p class="small text-muted">Creates an order with one unit of the linked product and marks this inquiry as converted.</p>
+      <form method="post" action="{% url 'journey:inquiry_convert' inquiry.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-brand w-100" type="submit">Convert to order</button>
+      </form>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

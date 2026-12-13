@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="h3 mb-0">Dashboard</h1>
+    <div class="small text-muted">Totals are all-time. Charts cover the last {{ days }} days.</div>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <div class="btn-group btn-group-sm" role="group">
+      <a class="btn btn-outline-secondary {% if days == 7 %}active{% endif %}" href="?days=7">7d</a>
+      <a class="btn btn-outline-secondary {% if days == 30 %}active{% endif %}" href="?days=30">30d</a>
+      <a class="btn btn-outline-secondary {% if days == 90 %}active{% endif %}" href="?days=90">90d</a>
+    </div>
+    <button class="btn btn-sm btn-outline-secondary" data-copy="{{ storefront_url }}"><i class="bi bi-clipboard"></i> Store link</button>
+  </div>
+</div>
+
+{% if overdue_count %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center">
+  <span><i class="bi bi-alarm me-1"></i>{{ overdue_count }} follow-up{{ overdue_count|pluralize }} overdue.</span>
+  <a class="btn btn-sm btn-warning" href="{% url 'journey:inquiry_list' %}?overdue=1">Review</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-2"><div class="card app-card stat-card"><div class="card-body"><div class="stat-icon mb-2"><i class="bi bi-eye"></i></div><div class="stat-value">{{ total_views }}</div><div class="stat-label">Views</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card app-card stat-card"><div class="card-body"><div class="stat-icon mb-2"><i class="bi bi-link-45deg"></i></div><div class="stat-value">{{ total_clicks }}</div><div class="stat-label">Link clicks</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card app-card stat-card"><div class="card-body"><div class="stat-icon mb-2"><i class="bi bi-chat-dots"></i></div><div class="stat-value">{{ inquiry_count }}</div><div class="stat-label">Inquiries</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card app-card stat-card"><div class="card-body"><div class="stat-icon mb-2"><i class="bi bi-bag-check"></i></div><div class="stat-value">{{ order_count }}</div><div class="stat-label">Orders</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card app-card stat-card"><div class="card-body"><div class="stat-icon mb-2"><i class="bi bi-cash-stack"></i></div><div class="stat-value">KES {{ revenue|floatformat:"0g" }}</div><div class="stat-label">Paid revenue</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card app-card stat-card"><div class="card-body"><div class="stat-icon mb-2"><i class="bi bi-graph-up-arrow"></i></div><div class="stat-value">{{ conversion_rate }}%</div><div class="stat-label">Inquiry conversion</div></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card app-card h-100"><div class="card-body">
+      <h2 class="h6 mb-3">Conversion funnel</h2>
+      {% for step in funnel %}
+      <div class="funnel-row"><div class="funnel-label">{{ step.label }}</div><div class="funnel-bar"><div class="funnel-fill" style="width: {{ step.pct }}%;">{{ step.value }}</div></div></div>
+      {% endfor %}
+      {% if best_channel %}<p class="small text-muted mt-3 mb-0"><i class="bi bi-trophy text-warning"></i> Best channel so far: <strong>{{ best_channel.label }}</strong> ({{ best_channel.clicks }} clicks, {{ best_channel.inquiries }} inquiries, {{ best_channel.converted }} converted)</p>{% endif %}
+      <p class="small text-muted mb-0">{{ active_campaigns }} active campaign{{ active_campaigns|pluralize }}.</p>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card app-card h-100"><div class="card-body"><h2 class="h6">Clicks and inquiries per channel</h2><canvas id="channelChart" height="200"></canvas></div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card app-card h-100"><div class="card-body"><h2 class="h6">Orders over time</h2><canvas id="ordersChart" height="140"></canvas></div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card app-card h-100"><div class="card-body"><h2 class="h6">Inquiries by status</h2><canvas id="statusChart" height="220"></canvas></div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card app-card h-100"><div class="card-body">
+      <h2 class="h6">Top products (units ordered)</h2>
+      {% for p in top_products %}<div class="d-flex justify-content-between border-top py-2"><span>{{ p.product_name }}</span><span class="text-muted">{{ p.units }} · KES {{ p.revenue|floatformat:"0g" }}</span></div>
+      {% empty %}<p class="text-muted small mb-0">No orders yet.</p>{% endfor %}
+      <h2 class="h6 mt-3">Most viewed</h2>
+      {% for p in top_viewed %}<div class="d-flex justify-content-between border-top py-2"><a href="{% url 'catalog:product_detail' p.pk %}">{{ p.name }}</a><span class="text-muted">{{ p.views }}</span></div>
+      {% empty %}<p class="text-muted small mb-0">No views yet.</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card app-card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between"><h2 class="h6">Recent inquiries</h2><a class="small" href="{% url 'journey:inquiry_list' %}">View all</a></div>
+      {% for i in recent_inquiries %}
+      <div class="d-flex justify-content-between align-items-center border-top py-2">
+        <div><a class="fw-semibold text-decoration-none" href="{% url 'journey:inquiry_detail' i.pk %}">{{ i.customer.name }}</a><div class="small text-muted">{{ i.product.name|default:"General inquiry" }} · {{ i.get_source_channel_display }}</div></div>
+        <span class="badge text-bg-{{ i.badge }}">{{ i.get_status_display }}</span>
+      </div>
+      {% empty %}<p class="text-muted small mb-0">No inquiries yet. Share your storefront link to start collecting them.</p>{% endfor %}
+    </div></div>
+  </div>
+</div>
+
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const data = JSON.parse(document.getElementById("chart-data").textContent);
+  const teal = "#0f766e", amber = "#f59e0b";
+  new Chart(document.getElementById("channelChart"), {
+    type: "bar",
+    data: { labels: data.channels.labels, datasets: [
+      { label: "Clicks", data: data.channels.clicks, backgroundColor: teal },
+      { label: "Inquiries", data: data.channels.inquiries, backgroundColor: amber },
+    ]},
+    options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+  new Chart(document.getElementById("ordersChart"), {
+    type: "line",
+    data: { labels: data.orders.labels, datasets: [{ label: "Orders", data: data.orders.values, borderColor: teal, backgroundColor: "rgba(15,118,110,.15)", fill: true, tension: .3 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+  });
+  new Chart(document.getElementById("statusChart"), {
+    type: "doughnut",
+    data: { labels: data.statuses.labels, datasets: [{ data: data.statuses.values, backgroundColor: ["#3b82f6", "#06b6d4", "#f59e0b", "#16a34a", "#9ca3af"] }] },
+    options: { responsive: true, plugins: { legend: { position: "bottom" } } },
+  });
+</script>
+{% endblock %}

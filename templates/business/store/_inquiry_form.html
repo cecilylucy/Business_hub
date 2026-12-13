@@ -1,0 +1,10 @@
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {{ form.website }}
+  {% include "partials/form_field.html" with field=form.name %}
+  {% include "partials/form_field.html" with field=form.phone %}
+  {% include "partials/form_field.html" with field=form.channel %}
+  {% include "partials/form_field.html" with field=form.message %}
+  <button type="submit" class="btn btn-brand w-100">Send inquiry</button>
+</form>

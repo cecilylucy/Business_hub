@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Ad copy{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">Ad copy <span class="badge text-bg-light border">{{ copy.get_channel_display }}</span></h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'marketing:adcopy_update' copy.pk %}">Edit</a>
+    <a class="btn btn-outline-danger" href="{% url 'marketing:adcopy_delete' copy.pk %}">Delete</a>
+  </div>
+</div>
+<p class="text-muted">
+  {% if copy.product %}Product: <a href="{% url 'catalog:product_detail' copy.product.pk %}">{{ copy.product.name }}</a>{% endif %}
+  {% if copy.campaign %} · Campaign: <a href="{% url 'marketing:campaign_detail' copy.campaign.pk %}">{{ copy.campaign.name }}</a>{% endif %}
+</p>
+<div class="card app-card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between mb-2"><h2 class="h6 mb-0">Caption</h2><button class="btn btn-sm btn-outline-secondary" data-copy-target="#copy-caption"><i class="bi bi-clipboard"></i> Copy</button></div>
+  <div class="copy-block" id="copy-caption">{{ copy.caption }}</div>
+</div></div>
+{% if copy.promo_text %}
+<div class="card app-card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between mb-2"><h2 class="h6 mb-0">Promo text</h2><button class="btn btn-sm btn-outline-secondary" data-copy-target="#copy-promo"><i class="bi bi-clipboard"></i> Copy</button></div>
+  <div class="copy-block" id="copy-promo">{{ copy.promo_text }}</div>
+</div></div>
+{% endif %}
+{% if copy.hashtags %}
+<div class="card app-card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between mb-2"><h2 class="h6 mb-0">Hashtags</h2><button class="btn btn-sm btn-outline-secondary" data-copy-target="#copy-tags"><i class="bi bi-clipboard"></i> Copy</button></div>
+  <div class="copy-block" id="copy-tags">{{ copy.hashtags }}</div>
+</div></div>
+{% endif %}
+<button class="btn btn-brand" data-copy="{{ copy.full_text }}"><i class="bi bi-clipboard"></i> Copy everything</button>
+{% endblock %}

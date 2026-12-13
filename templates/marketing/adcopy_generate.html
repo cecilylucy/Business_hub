@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Generate ad copy{% endblock %}
+{% block content %}
+<div class="page-head"><h1 class="h3 mb-0">Generate ad copy</h1><a class="btn btn-outline-secondary" href="{% url 'marketing:adcopy_list' %}">All ad copies</a></div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card app-card"><div class="card-body p-4">
+      <h2 class="h6 mb-3">1. Pick a product and style</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in gen_form %}{% include "partials/form_field.html" %}{% endfor %}
+        <button class="btn btn-brand w-100" type="submit" name="generate" value="1"><i class="bi bi-stars me-1"></i>Generate</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    {% if copy_form %}
+    <div class="card app-card"><div class="card-body p-4">
+      <h2 class="h6 mb-3">2. Edit and save</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if copy_form.non_field_errors %}<div class="alert alert-danger">{{ copy_form.non_field_errors }}</div>{% endif %}
+        {% for field in copy_form %}{% include "partials/form_field.html" %}{% endfor %}
+        <button class="btn btn-brand" type="submit" name="save" value="1">Save ad copy</button>
+      </form>
+    </div></div>
+    {% else %}
+    <div class="card app-card"><div class="card-body p-4 text-muted">Your generated caption, hashtags and promo text will appear here for editing.</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

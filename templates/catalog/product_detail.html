@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">{{ product.name }}{% if not product.is_active %} <span class="badge text-bg-secondary">Inactive</span>{% endif %}</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{{ product.get_absolute_url }}" target="_blank" rel="noopener">View in store</a>
+    <a class="btn btn-outline-secondary" href="{% url 'catalog:product_update' product.pk %}">Edit</a>
+    <a class="btn btn-outline-danger" href="{% url 'catalog:product_delete' product.pk %}">Delete</a>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card app-card">
+      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-thumb">{% else %}<div class="product-placeholder"><i class="bi bi-bag"></i></div>{% endif %}
+      <div class="card-body">
+        <div class="h4 text-brand">KES {{ product.price|floatformat:"2g" }}</div>
+        <p class="mb-1 text-muted">{{ product.category.name|default:"Uncategorized" }} · {{ product.stock }} in stock</p>
+        <p class="mb-0">{{ product.description|linebreaksbr|default:"No description." }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="row g-3 mb-3">
+      <div class="col-6"><div class="card app-card stat-card"><div class="card-body"><div class="stat-value">{{ product.views }}</div><div class="stat-label">Page views</div></div></div></div>
+      <div class="col-6"><div class="card app-card stat-card"><div class="card-body"><div class="stat-value">{{ inquiry_count }}</div><div class="stat-label">Inquiries</div></div></div></div>
+    </div>
+    <div class="card app-card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0">Tracked links</h2>
+        <a class="btn btn-sm btn-brand" href="{% url 'marketing:link_create' %}?product={{ product.pk }}">New link</a>
+      </div>
+      {% for l in links %}
+      <div class="d-flex justify-content-between border-top py-2"><a href="{% url 'marketing:link_detail' l.pk %}">{{ l.label }}</a><span class="text-muted">{{ l.get_channel_display }} · {{ l.clicks }} clicks</span></div>
+      {% empty %}<p class="text-muted small mb-0">No links yet.</p>{% endfor %}
+    </div></div>
+    <div class="card app-card"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0">Ad copy</h2>
+        <a class="btn btn-sm btn-brand" href="{% url 'marketing:adcopy_generate' %}?product={{ product.pk }}">Generate copy</a>
+      </div>
+      {% for c in copies %}
+      <div class="border-top py-2"><a href="{% url 'marketing:adcopy_detail' c.pk %}">{{ c.caption|truncatechars:80 }}</a> <span class="text-muted small">· {{ c.get_channel_display }}</span></div>
+      {% empty %}<p class="text-muted small mb-0">No ad copy yet.</p>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

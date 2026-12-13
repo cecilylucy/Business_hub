@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-5">
+    <div class="card app-card"><div class="card-body p-4">
+      <h1 class="h4 mb-3">Create your account</h1>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}{% include "partials/form_field.html" %}{% endfor %}
+        <button class="btn btn-brand w-100" type="submit">Create account</button>
+      </form>
+      <p class="small text-center text-muted mt-3 mb-0">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

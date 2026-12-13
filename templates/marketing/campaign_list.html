@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Campaigns{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">Campaigns</h1>
+  <a class="btn btn-brand" href="{% url 'marketing:campaign_create' %}"><i class="bi bi-plus-lg"></i> New campaign</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-12 col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search campaigns"></div>
+  <div class="col-8 col-md-4">
+    <select name="status" class="form-select">
+      <option value="">Any status</option>
+      <option value="scheduled" {% if status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+      <option value="ended" {% if status == 'ended' %}selected{% endif %}>Ended</option>
+    </select>
+  </div>
+  <div class="col-4 col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Filter</button></div>
+</form>
+<div class="card app-card"><div class="table-responsive">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Campaign</th><th>Status</th><th>Channel</th><th>Runs</th><th class="text-center">Products</th><th></th></tr></thead>
+    <tbody>
+      {% for c in page_obj %}
+      <tr>
+        <td><a class="fw-semibold text-decoration-none" href="{% url 'marketing:campaign_detail' c.pk %}">{{ c.name }}</a></td>
+        <td><span class="badge text-bg-{{ c.badge }}">{{ c.status|title }}</span></td>
+        <td>{{ c.get_channel_display }}</td>
+        <td class="small text-nowrap">{{ c.start_at|date:"d M H:i" }} → {{ c.end_at|date:"d M H:i" }}</td>
+        <td class="text-center">{{ c.product_count }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'marketing:campaign_update' c.pk %}">Edit</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'marketing:campaign_delete' c.pk %}">Delete</a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No campaigns found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

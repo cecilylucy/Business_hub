@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Business profile{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">Business profile</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ business.get_absolute_url }}" target="_blank" rel="noopener">View storefront</a>
+    <a class="btn btn-brand" href="{% url 'business:update' %}">Edit profile</a>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card app-card"><div class="card-body p-4">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        {% if business.logo %}<img src="{{ business.logo.url }}" alt="" class="store-logo" style="width:64px;height:64px;">{% endif %}
+        <div>
+          <h2 class="h4 mb-0">{{ business.name }}</h2>
+          <div class="text-muted">{{ business.tagline }}</div>
+        </div>
+      </div>
+      {% if business.description %}<p>{{ business.description|linebreaksbr }}</p>{% endif %}
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ business.phone|default:"—" }}</dd>
+        <dt class="col-sm-3">WhatsApp</dt><dd class="col-sm-9">{{ business.whatsapp|default:"—" }}</dd>
+        <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ business.email|default:"—" }}</dd>
+        <dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ business.address|default:"—" }}{% if business.city %}, {{ business.city }}{% endif %}</dd>
+        <dt class="col-sm-3">Storefront</dt>
+        <dd class="col-sm-9">
+          <span class="text-break">{{ storefront_url }}</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary ms-1" data-copy="{{ storefront_url }}"><i class="bi bi-clipboard"></i> Copy</button>
+          {% if not business.is_published %}<span class="badge text-bg-warning ms-1">Hidden from public</span>{% endif %}
+        </dd>
+      </dl>
+    </div></div>
+    <div class="card app-card mt-4"><div class="card-body p-4">
+      <h2 class="h6">Policies</h2>
+      <p class="mb-1"><strong>Delivery:</strong> {{ business.delivery_policy|default:"Not set" }}</p>
+      <p class="mb-1"><strong>Payment:</strong> {{ business.payment_policy|default:"Not set" }}</p>
+      <p class="mb-0"><strong>Returns:</strong> {{ business.return_policy|default:"Not set" }}</p>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card app-card"><div class="card-body">
+      <h2 class="h6">Opening hours</h2>
+      <ul class="list-unstyled mb-0">
+        {% for h in hours %}<li class="d-flex justify-content-between"><span>{{ h.get_weekday_display }}</span><span class="text-muted">{{ h.summary }}</span></li>{% endfor %}
+      </ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

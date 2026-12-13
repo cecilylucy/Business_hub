@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ link.label }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">{{ link.label }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'marketing:link_update' link.pk %}">Edit</a>
+    <a class="btn btn-outline-danger" href="{% url 'marketing:link_delete' link.pk %}">Delete</a>
+  </div>
+</div>
+<div class="card app-card mb-4"><div class="card-body">
+  <div class="input-group">
+    <input type="text" class="form-control" id="short-url" value="{{ full_url }}" readonly>
+    <button class="btn btn-brand" type="button" data-copy-target="#short-url"><i class="bi bi-clipboard"></i> Copy</button>
+  </div>
+  <p class="small text-muted mt-2 mb-0">{{ link.get_channel_display }} · sends visitors to {% if link.product %}{{ link.product.name }}{% else %}your storefront{% endif %}{% if link.campaign %} · Campaign: <a href="{% url 'marketing:campaign_detail' link.campaign.pk %}">{{ link.campaign.name }}</a>{% endif %}</p>
+</div></div>
+<div class="row g-3 mb-4">
+  <div class="col-6"><div class="card app-card stat-card"><div class="card-body"><div class="stat-value">{{ link.clicks }}</div><div class="stat-label">Clicks</div></div></div></div>
+  <div class="col-6"><div class="card app-card stat-card"><div class="card-body"><div class="stat-value">{{ inquiry_count }}</div><div class="stat-label">Inquiries from this link</div></div></div></div>
+</div>
+<div class="card app-card"><div class="card-body">
+  <h2 class="h6">Recent clicks</h2>
+  {% for c in recent_clicks %}
+  <div class="border-top py-2 small"><strong>{{ c.clicked_at|date:"d M H:i" }}</strong> <span class="text-muted">{{ c.referrer|default:"direct"|truncatechars:60 }}</span></div>
+  {% empty %}<p class="text-muted small mb-0">No clicks yet.</p>{% endfor %}
+</div></div>
+{% endblock %}

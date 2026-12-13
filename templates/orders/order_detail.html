@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="h3 mb-0">{{ order.order_number }} <span class="badge text-bg-{{ order.badge }}">{{ order.get_status_display }}</span></h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'orders:order_update' order.pk %}">Edit</a>
+    <a class="btn btn-outline-danger" href="{% url 'orders:order_delete' order.pk %}">Delete</a>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card app-card mb-3"><div class="card-body">
+      <h2 class="h6">Customer</h2>
+      <p class="mb-1">{{ order.customer.name|default:"—" }} · {{ order.customer.phone }}</p>
+      {% if order.delivery_address %}<p class="mb-1 text-muted">Deliver to: {{ order.delivery_address }}</p>{% endif %}
+      {% if order.notes %}<p class="mb-1 text-muted">{{ order.notes|linebreaksbr }}</p>{% endif %}
+      {% if order.inquiry %}<a class="small" href="{% url 'journey:inquiry_detail' order.inquiry.pk %}">From inquiry #{{ order.inquiry.pk }}</a>{% endif %}
+    </div></div>
+    <div class="card app-card mb-3"><div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Item</th><th class="text-end">Price</th><th class="text-center">Qty</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr><td>{{ item.product_name }}</td><td class="text-end">KES {{ item.unit_price|floatformat:"2g" }}</td><td class="text-center">{{ item.quantity }}</td><td class="text-end">KES {{ item.line_total|floatformat:"2g" }}</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><th colspan="3" class="text-end">Total</th><th class="text-end">KES {{ order.total|floatformat:"2g" }}</th></tr></tfoot>
+      </table>
+    </div></div>
+    <div class="card app-card"><div class="card-body">
+      <h2 class="h6">Payments</h2>
+      {% for p in payments %}
+      <div class="d-flex justify-content-between border-top py-2 small">
+        <span>{{ p.created_at|date:"d M H:i" }} · {{ p.phone|default:"—" }}{% if p.receipt_number %} · {{ p.receipt_number }}{% endif %}</span>
+        <span><span class="badge text-bg-{{ p.badge }}">{{ p.get_status_display }}</span> KES {{ p.amount|floatformat:"2g" }}</span>
+      </div>
+      {% empty %}<p class="text-muted small mb-0">No payments yet.</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card app-card mb-3"><div class="card-body">
+      <h2 class="h6">Fulfillment status</h2>
+      <form method="post" action="{% url 'orders:order_status' order.pk %}">
+        {% csrf_token %}
+        <select name="status" class="form-select mb-2">
+          {% for key, label in status_choices %}<option value="{{ key }}" {% if order.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-outline-secondary w-100" type="submit">Update status</button>
+      </form>
+    </div></div>
+    {% if order.can_pay %}
+    <div class="card app-card"><div class="card-body">
+      <h2 class="h6">Collect payment</h2>
+      <button class="btn btn-brand w-100 mb-2" type="button" data-bs-toggle="modal" data-bs-target="#payModal"><i class="bi bi-phone me-1"></i>Pay with M-Pesa</button>
+      <form method="post" action="{% url 'orders:order_mark_paid' order.pk %}" data-confirm="Mark this order as paid without an M-Pesa payment?">
+        {% csrf_token %}
+        <button class="btn btn-outline-secondary w-100" type="submit">Mark as paid (manual)</button>
+      </form>
+      {% if not mpesa_ready %}<p class="small text-muted mt-2 mb-0">M-Pesa keys are not set, so STK push is disabled. Use manual payment while developing.</p>{% endif %}
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+
+{% if order.can_pay %}
+<div class="modal fade" id="payModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="pay-form" method="post" action="{% url 'orders:order_pay' order.pk %}" data-url="{% url 'orders:order_pay' order.pk %}">
+        {% csrf_token %}
+        <div class="modal-header"><h2 class="modal-title h5">Pay KES {{ order.total|floatformat:"2g" }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+          <label class="form-label" for="pay-phone">Safaricom number</label>
+          <input id="pay-phone" name="phone" class="form-control" inputmode="tel" placeholder="0712345678" value="{{ order.customer.phone }}" required>
+          <div class="form-text">The customer will get a prompt to enter their M-Pesa PIN.</div>
+          <div id="pay-feedback" class="mt-3"></div>
+        </div>
+        <div class="modal-footer"><button type="submit" id="pay-submit" class="btn btn-brand">Send payment request</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
