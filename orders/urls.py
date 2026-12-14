@@ -15,4 +15,5 @@ urlpatterns = [
     path("<int:pk>/pay/", views.order_pay, name="order_pay"),
     path("payments/<int:payment_id>/status/", views.payment_status, name="payment_status"),
     path("mpesa/callback/", views.mpesa_callback, name="mpesa_callback"),
+    path("mpesa/simulate/", views.mpesa_simulate, name="mpesa_simulate"),
 ]
